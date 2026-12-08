@@ -26,7 +26,7 @@ body {
   display: flex;
   background: white;
   justify-content: center;
-  align-items: flex-start;
+  align-items: center;
   margin: 5px;
   border: 5px solid tan;
   box-sizing: border-box;
@@ -40,6 +40,10 @@ body {
 /* Force absolute positioning while keeping the .flex styles for the child */
 #controls {
   position: absolute;
+}
+#controls > div:active {
+  border-radius: 25%;
+  background: #f1efda;
 }
 
 /* QR button – identical card look */
