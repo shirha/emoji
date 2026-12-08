@@ -30,6 +30,12 @@ body {
   margin: 5px;
   border: 5px solid tan;
   box-sizing: border-box;
+
+  -webkit-user-select: none; /* Safari */
+  -ms-user-select: none;     /* IE 10 and IE 11 */
+  user-select: none;         /* Standard syntax for Chrome, Firefox, Opera */
+  outline: none;
+
 }
 .flex > div::after {
   content: ' ';
