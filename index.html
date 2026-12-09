@@ -219,8 +219,10 @@ const setRestart = (mode, html) => {
 // ---------- Fireworks ----------
 const burst = () => {
   const c = cards[0].offsetWidth;  // one cell, in px
-  const x = c + Math.random() * Math.max(0, window.innerWidth  - 2 * c);
-  const y = c + Math.random() * Math.max(0, window.innerHeight - 2 * c);
+  // const x = c + Math.random() * Math.max(0, window.innerWidth  - 2 * c);
+  // const y = c + Math.random() * Math.max(0, window.innerHeight - 2 * c);
+  const x = c + Math.random() * Math.max(0, 2 * c);
+  const y = c + Math.random() * Math.max(0, 4 * c);
   let color = randomColor();
   for (let i = 0; i < HEARTS_PER_BURST; i++) {
     if (i === HEARTS_PER_BURST / 2) color = randomColor();
