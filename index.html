@@ -1,139 +1,136 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="initial-scale=1, user-scalable=no, width=device-width">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#D2B48C">
+<link rel="icon" type="image/png" href="favicon-512.png">
+<link rel="apple-touch-icon" href="favicon-192.png">
 <link rel="manifest" href="manifest.json">
-<link rel="shortcut icon" type="image/png" href="favicon-512.png">
 <title>Emoji</title>
 <style>
+:root {
+  --gap: 10px;
+  --board: min(100vw - 20px, (100dvh - 20px) / 1.5);
+  --cell: calc((var(--board) - 3 * var(--gap)) / 4);
+}
+
+#app { width: var(--board); }
+#board, #footer {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gap);
+}
+#footer { margin-top: var(--gap); align-items: center; }
+#extra { height: var(--cell); }
+* { box-sizing: border-box; }
+
 body {
-  font-family: "Segoe UI Emoji";
-  background-image: url("Farm-Fresh-Strawberries.jpg");
-  background-color: wheat;
   margin: 10px;
   overflow: hidden;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  background: wheat url("Farm-Fresh-Strawberries.jpg");
+  -webkit-tap-highlight-color: transparent;
 }
-.flex {
-  position: relative;
+
+/* Shared card look: cards, restart button, QR button */
+.card {
+  appearance: none;
+  font: inherit;
+  font-size: calc(var(--cell) * 0.6);
+  line-height: 1;
+  color: inherit;
   display: flex;
-  flex-wrap: wrap;
-}
-.flex > div {
-  cursor: default;
-  border-radius: 25%;
-  display: flex;
-  background: white;
-  justify-content: center;
   align-items: center;
-  margin: 5px;
+  justify-content: center;
+  aspect-ratio: 1;
+  padding: 0;
+  background: white;
   border: 5px solid tan;
-  box-sizing: border-box;
-
-  -webkit-user-select: none; /* Safari */
-  -ms-user-select: none;     /* IE 10 and IE 11 */
-  user-select: none;         /* Standard syntax for Chrome, Firefox, Opera */
-  outline: none;
-
-}
-.flex > div::after {
-  content: ' ';
-  padding-top: 100%;
-  display: table;
-}
-
-/* Force absolute positioning while keeping the .flex styles for the child */
-#controls {
-  position: absolute;
-}
-#controls > div:active {
   border-radius: 25%;
-  background: #f1efda;
-}
-
-/* QR button – identical card look */
-#qr-btn {
-  position: absolute;
   cursor: pointer;
-  border-radius: 25%;
-  display: flex;
-  background: white;
-  justify-content: center;
-  align-items: center;
-  margin: 5px;
-  border: 5px solid tan;
-  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
 }
-#qr-btn::after {
-  content: ' ';
-  padding-top: 100%;
-  display: table;
-}
-#qr-btn img {
-  width: 70%;
-  height: 70%;
-  object-fit: contain;
-  pointer-events: none;
-}
+.card:focus-visible { outline: 3px solid deeppink; outline-offset: 2px; }
+.card.up { cursor: default; }
+#restart:active { background: #f1efda; }
 
-.heart-firework {
-  position: absolute;
-  font-size: var(--heart-size);
-  color: var(--heart-color);
+#restart { grid-column: 2 / 4; justify-self: center; width: var(--cell); }
+#restart .score { color: deeppink; font-weight: bold; }
+
+#qr-btn { grid-column: 4; justify-self: end; width: calc(var(--cell) / 2); }
+#qr-btn img { width: 70%; height: 70%; object-fit: contain; pointer-events: none; }
+
+/* Heart fireworks */
+.heart {
+  position: fixed;
+  font-size: var(--cell);
+  color: var(--color);
   pointer-events: none;
   transform: translate(-50%, -50%);
   animation: explode 1.5s ease-out forwards;
 }
 @keyframes explode {
-  0%   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.5) translate(var(--dx), var(--dy)); }
-}
-#dbg {
-  font-size: 20px;
-  background-color: white;
-  font-weight: bold;
+  from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  to   { opacity: 0; transform: translate(-50%, -50%) scale(0.5) translate(var(--dx), var(--dy)); }
 }
 
 /* QR overlay */
 #qr-overlay {
-  display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.75);
   z-index: 9999;
-  justify-content: center;
+  display: flex;
   align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.75);
   cursor: pointer;
 }
+#qr-overlay[hidden] { display: none; }
 #qr-overlay img {
   max-width: 90vw;
   max-height: 90vh;
   border-radius: 12px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
   pointer-events: none;
 }
 </style>
 </head>
 <body>
-<div class="flex" id="board"></div>
-<div class="flex" id="controls"></div>
-
-<!-- QR button -->
-<div id="qr-btn">
-  <img src="icon-qr.jpg" alt="QR">
+<main id="app">
 </div>
+  <div id="board"></div>
+  <div id="extra" aria-hidden="true">&thinsp;</div>
+  <div id="footer">
+    <button class="card" id="restart" type="button" aria-label="New game">♻️</button>
+    <button class="card" id="qr-btn" type="button" aria-label="Show QR code">
+      <img src="icon-qr.jpg" alt="">
+    </button>
+  </div>
+</main>
 
-<!--p>&nbsp;</p>
-<div id="dbg"></div>
-<canvas id="fireworksCanvas"></canvas-->
-
-<div id="qr-overlay">
-  <img src="Emoji-qr.png" alt="QR Code">
+<div id="qr-overlay" role="dialog" aria-label="QR code" hidden>
+  <img src="Emoji-qr.png" alt="QR code">
 </div>
 
 <script>
 'use strict';
+
+// ---------- Config ----------
+const PAIRS = 8;
+const COLUMNS = 4;
+const MISMATCH_DELAY_MS = 1000;
+const SCORE_DELAY_MS = 1500;
+const FIREWORKS_MS = 15000;
+const FIREWORK_EVERY_MS = 500;
+const HEARTS_PER_BURST = 20;
+
+// 🌶 needs the variation selector to render in color, so it can't be split out of a plain string.
+const EMOJIS = [...'🌰🌱🌳🌴🌵🌶🌷🌸🌹🌺🌻🌼🌽🌾🌿🍀🍁🍂🍃🍄🍅🍆🍇🍈🍉🍊🍋🍌🍍🍎🍏🍐🍑🍒🍓🐀🐁🐂🐃🐄🐅🐆🐇🐈🐉🐊🐋🐌🐍🐎🐏🐐🐑🐒🐓🐔🐕🐖🐗🐘🐙🐚🐛🐜🐝🐞🐟🐠🐡🐢🐣🐤🐥🐦🐧🐨🐩🐪🐬🐭🐮🐯🐰🐱🐲🐳🐴🐵🐶🐷🐸🐹🐺🐻🐼🥑🥒🥕🥝🥥🥦🥬🥭🦀🦁🦂🦃🦄🦅🦆🦇🦈🦉🦊🦋🦌🦍🦎🦏🦐🦑🦒🦓🦔🦕🦖🦗🦘🦙🦚🦛🦜🦝🦞🦟🦠🦡🦢🦣🦤🦥🦦🦧🦨🦩🦪🦫🦬🦭🧄🪰🪱🪲🪳🪴🪵🪶🫐🫑🫒']
+  .map((e) => (e === '🌶' ? '🌶\uFE0F' : e));
 
 // ---------- Utilities ----------
 const shuffle = (arr) => {
@@ -145,240 +142,203 @@ const shuffle = (arr) => {
   return a;
 };
 
-const hasAdjacentEquals = (arr) => {
-  for (let i = 0; i < arr.length - 1; i++) {
-    if (arr[i] === arr[i + 1]) return true;
-  }
-  return false;
-};
+// True if two equal emoji sit next to each other horizontally or vertically in the grid.
+const hasAdjacentPair = (deck) =>
+  deck.some((e, i) =>
+    (i % COLUMNS !== COLUMNS - 1 && e === deck[i + 1]) ||
+    (i + COLUMNS < deck.length && e === deck[i + COLUMNS]));
 
-const getRandomColor = () =>
+const randomColor = () =>
   `#${Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0')}`;
 
-// ---------- Game state ----------
-let h, w, m, c;
-let card1 = null;
-let card2 = null;
-let errors = 0;
-let guess = [];
-let animals = [];
-let timeoutID = null;
-let loopInterval = null;
+const prefersReducedMotion = () =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const allEmojis = [...`🌰🌱🌳🌴🌵🌶🌷🌸🌹🌺🌻🌼🌽🌾🌿🍀🍁🍂🍃🍄🍅🍆🍇🍈🍉🍊🍋🍌🍍🍎🍏🍐🍑🍒🍓🐀🐁🐂🐃🐄🐅🐆🐇🐈🐉🐊🐋🐌🐍🐎🐏🐐🐑🐒🐓🐔🐕🐖🐗🐘🐙🐚🐛🐜🐝🐞🐟🐠🐡🐢🐣🐤🐥🐦🐧🐨🐩🐪🐬🐭🐮🐯🐰🐱🐲🐳🐴🐵🐶🐷🐸🐹🐺🐻🐼🥑🥒🥕🥝🥥🥦🥬🥭🦀🦁🦂🦃🦄🦅🦆🦇🦈🦉🦊🦋🦌🦍🦎🦏🦐🦑🦒🦓🦔🦕🦖🦗🦘🦙🦚🦛🦜🦝🦞🦟🦠🦡🦢🦣🦤🦥🦦🦧🦨🦩🦪🦫🦬🦭🧄🪰🪱🪲🪳🪴🪵🪶🫐🫑🫒`];
-
-// ---------- DOM helpers ----------
-const $board     = document.getElementById('board');
-const $controls  = document.getElementById('controls');
-const $qrBtn     = document.getElementById('qr-btn');
+// ---------- DOM ----------
+const $board = document.getElementById('board');
+const $restart = document.getElementById('restart');
+const $qrBtn = document.getElementById('qr-btn');
 const $qrOverlay = document.getElementById('qr-overlay');
 
-const clearBoard = () => {
-  $board.innerHTML = '';
-  $controls.innerHTML = '';
+// ---------- State ----------
+let cards = [];            // button elements, one per slot
+let deck = [];             // emoji per slot
+let up = [];               // is the slot face up?
+let seen = [];             // how many times each slot has been flipped
+let first = null;          // slot of the first card in the current pair
+let pending = null;        // [a, b] mismatched pair waiting to flip back
+let matched = 0;
+let errors = 0;
+let restartMode = 'restart'; // 'restart' | 'score' | 'fireworks'
+
+let mismatchTimer = null;
+let scoreTimer = null;
+let fireworksTimer = null;
+let fireworksInterval = null;
+
+// ---------- Card helpers ----------
+const show = (i) => {
+  up[i] = true;
+  seen[i]++;
+  cards[i].textContent = deck[i];
+  cards[i].classList.add('up');
+  cards[i].setAttribute('aria-label', `Card ${i + 1}: ${deck[i]}`);
 };
 
-// ---------- Heart fireworks ----------
-const NUMBER_OF_HEARTS = 20;
+const hide = (i) => {
+  up[i] = false;
+  cards[i].textContent = '';
+  cards[i].classList.remove('up');
+  cards[i].setAttribute('aria-label', `Card ${i + 1}, face down`);
+};
 
-const createHeart = (x, y) => {
-  let color = getRandomColor();
-  for (let i = 0; i < NUMBER_OF_HEARTS; i++) {
-    if (i === NUMBER_OF_HEARTS / 2) color = getRandomColor();
+// Flip a mismatched pair back down. A miss only counts as a mistake
+// if the player had already seen at least one of the two cards.
+const resolveMismatch = () => {
+  if (!pending) return;
+  clearTimeout(mismatchTimer);
+  mismatchTimer = null;
+  const [a, b] = pending;
+  if (seen[a] !== 1 || seen[b] !== 1) errors++;
+  hide(a);
+  hide(b);
+  pending = null;
+};
+
+// ---------- Restart button ----------
+const setRestart = (mode, html) => {
+  restartMode = mode;
+  $restart.innerHTML = html;
+  $restart.setAttribute('aria-label', {
+    restart: 'New game',
+    score: `${errors} ${errors === 1 ? 'mistake' : 'mistakes'}. Tap for fireworks`,
+    fireworks: 'Fireworks. Tap for new game',
+  }[mode]);
+};
+
+// ---------- Fireworks ----------
+const burst = () => {
+  const c = cards[0].offsetWidth;  // one cell, in px
+  const x = c + Math.random() * Math.max(0, window.innerWidth  - 2 * c);
+  const y = c + Math.random() * Math.max(0, window.innerHeight - 2 * c);
+  let color = randomColor();
+  for (let i = 0; i < HEARTS_PER_BURST; i++) {
+    if (i === HEARTS_PER_BURST / 2) color = randomColor();
     const heart = document.createElement('div');
-    heart.classList.add('heart-firework');
-    heart.textContent = '♥\uFE0E';
-    document.body.appendChild(heart);
-    heart.style.left = `${x + c}px`;
-    heart.style.top  = `${y + c}px`;
-    heart.style.setProperty('--heart-size', `${c}px`);
-    heart.style.setProperty('--heart-color', color);
-    const angle    = Math.random() * Math.PI * 2;
+    heart.className = 'heart';
+    heart.textContent = '♥\uFE0E'; // text presentation so it can be colored
+    heart.style.left = `${x}px`;
+    heart.style.top = `${y}px`;
+    const angle = Math.random() * Math.PI * 2;
     const distance = Math.random() * 500 + 100;
+    heart.style.setProperty('--color', color);
     heart.style.setProperty('--dx', `${Math.cos(angle) * distance}px`);
     heart.style.setProperty('--dy', `${Math.sin(angle) * distance}px`);
-    setTimeout(() => heart.remove(), 1500);
+    heart.addEventListener('animationend', () => heart.remove());
+    document.body.appendChild(heart);
   }
 };
 
-const triggerRandomFirework = () => {
-  const x = Math.random() * (m - 2 * c);
-  const y = Math.random() * (window.innerHeight - 2 * c);
-  createHeart(x, y);
+const stopFireworks = () => {
+  clearInterval(fireworksInterval);
+  clearTimeout(fireworksTimer);
+  fireworksInterval = fireworksTimer = null;
 };
 
-const startLoop = () => {
-  const controlDiv = $controls.querySelector('div');
-  if (controlDiv) controlDiv.innerHTML = '💖';
-  loopInterval = setInterval(triggerRandomFirework, 500);
-  timeoutID = setTimeout(() => {
-    clearInterval(loopInterval);
-    loopInterval = null;
-    if (controlDiv) controlDiv.innerHTML = '♻️';
-  }, 15000);
+const startFireworks = () => {
+  clearTimeout(scoreTimer);
+  scoreTimer = null;
+  stopFireworks();
+  setRestart('fireworks', '💖');
+  if (!prefersReducedMotion()) {
+    fireworksInterval = setInterval(burst, FIREWORK_EVERY_MS);
+  }
+  fireworksTimer = setTimeout(() => {
+    stopFireworks();
+    setRestart('restart', '♻️');
+  }, FIREWORKS_MS);
 };
 
-// ---------- Layout ----------
-const onChange = () => {
-  h = window.innerHeight;
-  w = window.innerWidth;
-  m = h > w ? w - 20 : (h - 20) * 4 / 6;
-  c = m / 4 - 20;
-  console.log(`h= ${h}, w= ${w}, m= ${m.toFixed(3)}, c= ${c.toFixed(3)}`);
-
-  // chromium on android won't display emoji when c/2
-  document.body.style.fontSize = `${c / 1.5}px`;
-
-  $board.style.width  = `${m}px`;
-  $board.style.height = `${m}px`;
-
-  // Place both buttons BELOW the board (absolute coordinates)
-  // Prefer just under the grid; never go off the bottom of the screen
-  const btnTop = Math.min(m + c, h - c - 30);
-
-  // Recycle button (centered under the board)
-  $controls.style.width  = `${m / 4}px`;
-  $controls.style.height = `${m / 4}px`;
-  $controls.style.top    = `${btnTop}px`;
-  $controls.style.left   = `${m * 3 / 8}px`;
-
-  // QR button (bottom / right)
-  $qrBtn.style.width  = `${m / 8}px`;
-  $qrBtn.style.height = `${m / 8}px`;
-  $qrBtn.style.top    = `${btnTop + c / 2}px`;
-  $qrBtn.style.left   = `${m * .875}px`; // 7/8
-
-  // Size the cards
-  for (const div of $board.querySelectorAll('div')) {
-    div.style.width = `${c + 10}px`;
+// ---------- Game flow ----------
+const win = () => {
+  if (errors === 0) {
+    startFireworks();
+    return;
   }
-  for (const div of $controls.querySelectorAll('div')) {
-    div.style.width = `${c + 10}px`;
-  }
+  setRestart('score', `<span class="score">${errors}</span>`);
+  scoreTimer = setTimeout(() => {
+    scoreTimer = null;
+    setRestart('restart', '♻️');
+  }, SCORE_DELAY_MS);
 };
 
-// ---------- Game logic ----------
-const init = () => {
-  card1 = null;
-  card2 = null;
-  errors = 0;
-  guess = new Array(16).fill(0);
-  clearBoard();
+const flip = (i) => {
+  if (up[i]) return;
+  if (pending) resolveMismatch(); // player moved on before the delay ran out
+  show(i);
 
-  const selected = shuffle(allEmojis).slice(0, 8);
-  animals = shuffle([...selected, ...selected]);
-  while (hasAdjacentEquals(animals)) {
-    animals = shuffle(animals);
-  }
-
-  animals.forEach((_, i) => {
-    const div = document.createElement('div');
-    div.id = String(i);
-    div.innerHTML = '&nbsp;';
-    $board.appendChild(div);
-  });
-
-  // Recycle button
-  const control = document.createElement('div');
-  control.innerHTML = '♻️';
-  $controls.appendChild(control);
-
-  onChange();
-  attachClickHandlers();
-};
-
-const attachClickHandlers = () => {
-  for (const div of $board.children) {
-    div.addEventListener('click', handleCardClick);
-  }
-
-  const controlDiv = $controls.querySelector('div');
-  if (controlDiv) {
-    controlDiv.addEventListener('click', () => {
-      if (/^\d+$/.test(controlDiv.textContent.trim())) {
-        startLoop();
-        return;
-      }
-      if (timeoutID !== null) {
-        clearTimeout(timeoutID);
-        timeoutID = null;
-      }
-      if (loopInterval !== null) {
-        clearInterval(loopInterval);
-        loopInterval = null;
-      }
-      init();
-    });
-  }
-};
-
-const handleCardClick = (e) => {
-  const target = e.currentTarget;
-  if (target.innerHTML !== '&nbsp;') return;
-
-  if (timeoutID !== null) {
-    clearTimeout(timeoutID);
-    timeoutID = null;
-    if (card1 !== null && card2 !== null) {
-      document.getElementById(card1).innerHTML = '&nbsp;';
-      document.getElementById(card2).innerHTML = '&nbsp;';
-      if (guess[card1] !== 1 || guess[card2] !== 1) errors++;
-    }
-    card1 = card2 = null;
-  }
-
-  const id = Number(target.id);
-  guess[id]++;
-  target.innerHTML = animals[id];
-
-  if (card1 === null) {
-    card1 = id;
+  if (first === null) {
+    first = i;
     return;
   }
 
-  if (animals[card1] === animals[id]) {
-    card1 = null;
-    let remaining = 0;
-    for (const div of $board.children) {
-      if (div.innerHTML === '&nbsp;') remaining++;
-    }
-    if (remaining === 0) {
-      const controlDiv = $controls.querySelector('div');
-      if (errors > 0) {
-        controlDiv.innerHTML = `<b><font color="deeppink">${errors}</font></b>`;
-        setTimeout(() => { controlDiv.innerHTML = '♻️'; }, 1500);
-      } else {
-        startLoop();
-      }
-    }
+  if (deck[first] === deck[i]) {
+    first = null;
+    matched += 2;
+    if (matched === deck.length) win();
   } else {
-    card2 = id;
-    timeoutID = setTimeout(() => {
-      if (guess[card1] !== 1 || guess[card2] !== 1) errors++;
-      document.getElementById(card1).innerHTML = '&nbsp;';
-      document.getElementById(card2).innerHTML = '&nbsp;';
-      card1 = card2 = null;
-      timeoutID = null;
-    }, 1000);
+    pending = [first, i];
+    first = null;
+    mismatchTimer = setTimeout(resolveMismatch, MISMATCH_DELAY_MS);
   }
 };
 
-// ---------- QR button & overlay ----------
-$qrBtn.addEventListener('click', () => {
-  $qrOverlay.style.display = 'flex';
+const newGame = () => {
+  clearTimeout(mismatchTimer);
+  clearTimeout(scoreTimer);
+  mismatchTimer = scoreTimer = null;
+  stopFireworks();
+
+  first = null;
+  pending = null;
+  matched = 0;
+  errors = 0;
+
+  const chosen = shuffle(EMOJIS).slice(0, PAIRS);
+  deck = shuffle([...chosen, ...chosen]);
+  while (hasAdjacentPair(deck)) deck = shuffle(deck);
+
+  up = new Array(deck.length).fill(false);
+  seen = new Array(deck.length).fill(0);
+
+  $board.replaceChildren();
+  cards = deck.map((_, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'card';
+    btn.addEventListener('click', () => flip(i));
+    $board.appendChild(btn);
+    return btn;
+  });
+  cards.forEach((_, i) => hide(i));
+
+  setRestart('restart', '♻️');
+};
+
+// ---------- Wiring ----------
+$restart.addEventListener('click', () => {
+  if (restartMode === 'score') startFireworks();
+  else newGame();
 });
 
-$qrOverlay.addEventListener('click', () => {
-  $qrOverlay.style.display = 'none';
+const closeQr = () => { $qrOverlay.hidden = true; $qrBtn.focus(); };
+$qrBtn.addEventListener('click', () => { $qrOverlay.hidden = false; });
+$qrOverlay.addEventListener('click', closeQr);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$qrOverlay.hidden) closeQr();
 });
-$qrOverlay.addEventListener('touchstart', (e) => {
-  e.preventDefault();
-  $qrOverlay.style.display = 'none';
-}, { passive: false });
 
-// ---------- Bootstrap ----------
-window.addEventListener('resize', onChange);
-document.addEventListener('DOMContentLoaded', init);
+newGame();
 </script>
 </body>
 </html>

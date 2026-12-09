@@ -1,21 +1,17 @@
 {
-  "manifest_version": 2,
+  "id": "/emoji/?app=emoji",
+  "name": "Emoji",
   "short_name": "Emoji",
-  "icons": [
-    {
-      "src": "favicon-192.png",
-      "type": "image/png",
-      "sizes": "192x192"
-    },
-    {
-      "src": "favicon-512.png",
-      "type": "image/png",
-      "sizes": "512x512"
-    }
-  ],
+  "description": "Emoji memory game",
+  "lang": "en",
   "start_url": "/emoji/?app=emoji",
-  "background_color": "#D2B48C",
+  "scope": "/emoji/",
   "display": "standalone",
-  "scope": "/",
-  "theme_color": "#D2B48C"
+  "background_color": "#D2B48C",
+  "theme_color": "#D2B48C",
+  "icons": [
+    { "src": "favicon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
+    { "src": "favicon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any" },
+    { "src": "favicon-512-maskable.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ]
 }
